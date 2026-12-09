@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>PlanktoScope · EcoTaxa ZIP Editor</title>
+<title data-i18n="et.pageTitle">PlanktoScope · EcoTaxa ZIP Editor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -186,6 +186,8 @@
     .conteneur{ padding: 20px 16px 0; } main{ padding: 14px 16px 40px; }
   }
 </style>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/i18n.js"></script>
 </head>
 <body>
 
@@ -198,11 +200,11 @@
       <a href="measure.html">Measure Tool</a>
       <a href="ecotaxa-editor.html" class="actif">EcoTaxa Editor</a>
     </nav>
-    <h1>PlanktoScope · EcoTaxa ZIP Editor</h1>
-    <p class="sous-titre">
+    <h1 data-i18n="et.title">PlanktoScope · EcoTaxa ZIP Editor</h1>
+    <p class="sous-titre" data-i18n="et.subtitle">
       Load a segmentation export (images + EcoTaxa TSV), review and correct the shared
-      sample/acquisition metadata, browse every detected object, and export a corrected ZIP —
-      all directly in your browser, nothing is uploaded anywhere.
+      sample and acquisition metadata, browse every detected object, and export a corrected ZIP.
+      Everything runs in your browser. Nothing is uploaded.
     </p>
   </header>
 </div>
@@ -213,8 +215,8 @@
     <div class="carte-body">
       <div class="drop" id="drop">
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-        <div class="main">Drop an EcoTaxa export ZIP here, or click to browse</div>
-        <div class="sub">Images + one .tsv metadata file, exactly as exported by the PlanktoScope segmentation pipeline</div>
+        <div class="main" data-i18n="et.drop">Drop an EcoTaxa export ZIP here, or click to browse</div>
+        <div class="sub" data-i18n="et.dropSub">Images + one .tsv metadata file, exactly as exported by the PlanktoScope segmentation pipeline</div>
         <input type="file" id="file-input" accept=".zip">
       </div>
       <div class="status-line" id="status-line"></div>
@@ -230,7 +232,7 @@
           <div class="sub" id="zip-summary">—</div>
         </div>
         <div style="display:flex; gap:10px;">
-          <button id="btn-reload">Load another ZIP</button>
+          <button id="btn-reload" data-i18n="et.reload">Load another ZIP</button>
           <button class="primary" id="btn-export">Export corrected ZIP</button>
         </div>
       </div>
@@ -242,18 +244,18 @@
     <div class="carte">
       <div class="carte-header">
         <div>
-          <h2>Object gallery</h2>
-          <div class="sub">Click any object to view its full metadata and a calibrated scale bar</div>
+          <h2 data-i18n="et.gallery">Object gallery</h2>
+          <div class="sub" data-i18n="et.gallerySub">Click any object to view its full metadata and a calibrated scale bar</div>
         </div>
       </div>
       <div class="carte-body">
         <div class="gallery-toolbar">
-          <input type="text" id="search" placeholder="Search by object id…">
+          <input type="text" id="search" placeholder="Search by object id…" data-i18n-placeholder="et.search">
           <span class="gallery-count" id="gallery-count"></span>
         </div>
         <div class="gallery-grid" id="gallery-grid"></div>
         <div class="load-more-row" id="load-more-row" style="display:none;">
-          <button id="btn-load-more">Load more objects</button>
+          <button id="btn-load-more" data-i18n="et.loadMore">Load more objects</button>
         </div>
       </div>
     </div>
@@ -266,26 +268,26 @@
   <div class="modal">
     <div class="modal-head">
       <span class="id" id="modal-id">—</span>
-      <button class="modal-close" id="modal-close">✕</button>
+      <button class="modal-close" id="modal-close" title="Close" data-i18n-title="et.close" data-i18n-aria="et.close">✕</button>
     </div>
     <div class="modal-body">
       <div>
         <div class="modal-image-wrap" id="modal-image-wrap">
-          <img id="modal-img" src="" alt="Object">
+          <img id="modal-img" src="" alt="Object" data-i18n-alt="et.objectAlt">
           <div class="scale-bar"><div class="scale-bar-line" id="modal-scale-line"></div><div class="scale-bar-label" id="modal-scale-label">—</div></div>
         </div>
       </div>
       <div>
         <div class="meta-section">
-          <h3>Sample &amp; acquisition <span class="badge-shared">shared · editable</span></h3>
+          <h3><span data-i18n="et.sampleAcq">Sample &amp; acquisition</span> <span class="badge-shared" data-i18n="et.sharedEditable">shared · editable</span></h3>
           <div class="kv-list" id="modal-editable"></div>
         </div>
         <div class="meta-section">
-          <h3>Object measurements <span class="badge-shared" style="background:var(--gris-fond); color:var(--gris-texte);">read-only</span></h3>
+          <h3><span data-i18n="et.measurements">Object measurements</span> <span class="badge-shared" style="background:var(--gris-fond); color:var(--gris-texte);" data-i18n="et.readOnly">read-only</span></h3>
           <div class="kv-list" id="modal-morpho"></div>
         </div>
         <div class="meta-section">
-          <h3>Identifiers <span class="badge-shared" style="background:var(--gris-fond); color:var(--gris-texte);">read-only</span></h3>
+          <h3><span data-i18n="et.identifiers">Identifiers</span> <span class="badge-shared" style="background:var(--gris-fond); color:var(--gris-texte);" data-i18n="et.readOnly">read-only</span></h3>
           <div class="kv-list" id="modal-ids"></div>
         </div>
       </div>
@@ -322,7 +324,9 @@
     return 'morpho';
   }
 
-  const OBJECTIVES = { '0.53':'High Mag (0.53 µm/px)', '0.75':'Med Mag (0.75 µm/px)', '1.34':'Low Mag (1.34 µm/px)' };
+  const T = I18N.t;
+  const OBJECTIVE_KEYS = { '0.53':'et.high', '0.75':'et.med', '1.34':'et.low' };
+  function objectiveLabel(v){ return T(OBJECTIVE_KEYS[v], { v: I18N.num(parseFloat(v), 2) }); }
   const SCALE_BAR_NICE_UM = [0.5,1,2,5,10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000];
 
   // ---------------------------------------------------------------
@@ -341,6 +345,8 @@
   let renderedCount = 0;
   const BATCH_SIZE = 240;
   let currentModalRowIdx = -1;
+  let lastStatus = null;      // { key, vars, isErr } so the message can be redrawn in another language
+  let exporting = false;
 
   // ---------------------------------------------------------------
   // DOM refs
@@ -392,10 +398,31 @@
     workspace.style.display = 'none';
   });
 
-  function setStatus(msg, isErr){
-    statusLine.textContent = msg || '';
+  function setStatus(key, vars, isErr){
+    lastStatus = key ? { key, vars, isErr } : null;
+    statusLine.textContent = key ? T(key, vars) : '';
     statusLine.classList.toggle('err', !!isErr);
   }
+
+  function renderSummary(){
+    if(!rows.length) return;
+    zipSummaryEl.textContent = T('et.summary', { n: rows.length, c: header.length, file: tsvFilename });
+  }
+
+  function renderExportLabel(){
+    btnExport.textContent = T(exporting ? 'et.building' : 'et.export');
+  }
+  renderExportLabel();
+
+  document.addEventListener('langchange', () => {
+    if(lastStatus) setStatus(lastStatus.key, lastStatus.vars, lastStatus.isErr);
+    renderExportLabel();
+    if(rows.length){
+      renderSummary();
+      renderMetaGrid();
+      updateGalleryCount();
+    }
+  });
 
   function resetState(){
     Object.values(imageUrls).forEach(u => URL.revokeObjectURL(u));
@@ -408,7 +435,7 @@
   async function loadZip(file){
     resetState();
     zipName = file.name;
-    setStatus('Reading ' + file.name + '…');
+    setStatus('et.reading', { name: file.name });
     try{
       const zip = await JSZip.loadAsync(file);
       let tsvEntry = null;
@@ -419,14 +446,14 @@
         if(lower.endsWith('.tsv')){ tsvEntry = entry; tsvFilename = relPath; }
         else if(/\.(jpe?g|png)$/.test(lower)){ imageEntries.push(entry); }
       });
-      if(!tsvEntry){ setStatus('No .tsv file found in this ZIP.', true); return; }
-      if(!imageEntries.length){ setStatus('No image files found in this ZIP.', true); return; }
+      if(!tsvEntry){ setStatus('et.noTsv', null, true); return; }
+      if(!imageEntries.length){ setStatus('et.noImages', null, true); return; }
 
-      setStatus('Parsing metadata (' + imageEntries.length + ' images found)…');
+      setStatus('et.parsing', { n: imageEntries.length });
       const tsvText = await tsvEntry.async('string');
       parseTsv(tsvText);
 
-      setStatus('Decoding images…');
+      setStatus('et.decoding');
       for(const entry of imageEntries){
         const blob = await entry.async('blob');
         const name = entry.name.split('/').pop();
@@ -439,13 +466,13 @@
       renderGalleryReset();
 
       zipNameEl.textContent = zipName;
-      zipSummaryEl.textContent = rows.length + ' objects · ' + header.length + ' metadata columns · ' + tsvFilename;
+      renderSummary();
       uploadCard.style.display = 'none';
       workspace.style.display = '';
-      setStatus('');
+      setStatus(null);
     }catch(err){
       console.error(err);
-      setStatus('Could not read this ZIP: ' + err.message, true);
+      setStatus('et.cantRead', { msg: err.message }, true);
     }
   }
 
@@ -477,12 +504,14 @@
     if(colIndex['process_pixel_size'] !== undefined){
       const wrap = document.createElement('div');
       wrap.className = 'field objective';
-      wrap.innerHTML = '<label>Objective (sets pixel calibration)</label>';
+      const lab = document.createElement('label');
+      lab.textContent = T('et.objectiveLabel');
+      wrap.appendChild(lab);
       const sel = document.createElement('select');
-      sel.innerHTML = '<option value="">— choose to override —</option>' +
-        Object.entries(OBJECTIVES).map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
+      sel.innerHTML = `<option value="">${T('et.chooseOverride')}</option>` +
+        Object.keys(OBJECTIVE_KEYS).map(v => `<option value="${v}">${objectiveLabel(v)}</option>`).join('');
       const currentPx = commonValues['process_pixel_size'];
-      if(currentPx && OBJECTIVES[currentPx]) sel.value = currentPx;
+      if(currentPx && OBJECTIVE_KEYS[currentPx]) sel.value = currentPx;
       sel.addEventListener('change', () => {
         if(!sel.value) return;
         setCommonValue('process_pixel_size', sel.value);
@@ -536,8 +565,13 @@
     } else {
       visibleRowIdx = rows.map((r,i) => i);
     }
-    galleryCount.textContent = visibleRowIdx.length + ' object' + (visibleRowIdx.length === 1 ? '' : 's');
+    updateGalleryCount();
     renderGalleryBatch();
+  }
+
+  function updateGalleryCount(){
+    const n = visibleRowIdx.length;
+    galleryCount.textContent = T(n === 1 ? 'et.count.one' : 'et.count.many', { n });
   }
 
   function renderGalleryBatch(){
@@ -653,8 +687,8 @@
   // ---------------------------------------------------------------
   btnExport.addEventListener('click', async () => {
     btnExport.disabled = true;
-    const originalLabel = btnExport.textContent;
-    btnExport.textContent = 'Building ZIP…';
+    exporting = true;
+    renderExportLabel();
     try{
       const lines = [];
       lines.push(header.join('\t'));
@@ -675,10 +709,11 @@
       setTimeout(() => URL.revokeObjectURL(link.href), 4000);
     }catch(err){
       console.error(err);
-      alert('Export failed: ' + err.message);
+      alert(T('et.exportFailed', { msg: err.message }));
     }finally{
       btnExport.disabled = false;
-      btnExport.textContent = originalLabel;
+      exporting = false;
+      renderExportLabel();
     }
   });
 

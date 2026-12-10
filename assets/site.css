@@ -95,3 +95,33 @@ h1{
   }
   .conteneur{ padding-top: 20px; }
 }
+
+/* ---------- Logo links back to the home page ---------- */
+.logo-lien{ display: inline-block; }
+.logo-lien:focus-visible{ outline: 2px solid var(--bleu); outline-offset: 4px; border-radius: 4px; }
+
+/* ---------- Footer shared by every page (built by site.js) ---------- */
+.site-footer{
+  flex: 0 0 auto;
+  width: 100%;
+  border-top: 1px solid var(--gris-bordure);
+  background: var(--blanc);
+  font-family: var(--police);
+  font-size: 12px;
+  color: var(--gris-texte);
+}
+.site-footer-in{
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+.site-footer-in .nom{ font-weight: 600; color: var(--noir); margin-right: auto; }
+.site-footer a{ color: var(--gris-texte); text-decoration: none; }
+.site-footer a:hover{ color: var(--bleu); text-decoration: underline; }
+@media (max-width: 780px){
+  .site-footer-in{ padding: 10px 16px; }
+}

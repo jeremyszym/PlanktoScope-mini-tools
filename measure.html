@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>PlanktoScope · Outil de mesure</title>
+<title data-i18n="m.pageTitle">PlanktoScope · Measure Tool</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -169,11 +169,26 @@
   select:hover{ border-color: var(--bleu); }
   select:focus{ border-color: var(--bleu); }
 
-  input[type=file]{
+  .group label.file-btn{
     font-family: var(--police);
+    font-weight: 600;
+    font-size: 12.5px;
+    color: var(--bleu);
+    background: var(--bleu-clair);
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: background .2s ease;
+  }
+  .group label.file-btn:hover{ background: #d4e8fa; }
+  .file-btn input{ display:none; }
+  .file-name{
     font-size: 12.5px;
     color: var(--gris-texte);
-    max-width: 220px;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   input[type=file]::file-selector-button{
     font-family: var(--police);
@@ -268,6 +283,8 @@
     main{ padding: 12px 16px 16px; }
   }
 </style>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/i18n.js"></script>
 </head>
 <body>
 
@@ -280,10 +297,10 @@
       <a href="measure.html" class="actif">Measure Tool</a>
       <a href="ecotaxa-editor.html">EcoTaxa Editor</a>
     </nav>
-    <h1>PlanktoScope · Outil de mesure</h1>
-    <p class="sous-titre">
-      Chargez une photo et tracez des segments pour mesurer des distances réelles
-      sur votre échantillon, calibrées selon l'objectif utilisé.
+    <h1 data-i18n="m.title">PlanktoScope · Measure Tool</h1>
+    <p class="sous-titre" data-i18n="m.subtitle">
+      Load a photo and draw segments to measure real distances on your sample,
+      calibrated for the objective you used.
     </p>
   </header>
 </div>
@@ -292,34 +309,35 @@
   <div class="carte">
     <div id="toolbar">
       <div class="group">
-        <input type="file" id="fileInput" accept="image/*">
+        <label class="file-btn"><input type="file" id="fileInput" accept="image/*"><span data-i18n="m.load">Load a photo</span></label>
+        <span class="file-name" id="fileName">No photo loaded</span>
       </div>
 
       <div class="group">
-        <label>Objectif</label>
+        <label for="calib" data-i18n="m.objective">Objective</label>
         <select id="calib">
-          <option value="0.53">High Mag (0,53 µm/px)</option>
-          <option value="0.75" selected>Med Mag (0,75 µm/px)</option>
-          <option value="1.34">Low Mag (1,34 µm/px)</option>
+          <option value="0.53" data-i18n-key="m.high" data-i18n-vars="v=0.53">High Mag (0.53 µm/px)</option>
+          <option value="0.75" data-i18n-key="m.med" data-i18n-vars="v=0.75" selected>Med Mag (0.75 µm/px)</option>
+          <option value="1.34" data-i18n-key="m.low" data-i18n-vars="v=1.34">Low Mag (1.34 µm/px)</option>
         </select>
       </div>
 
       <div class="group">
-        <button onclick="undo()" title="Ctrl+Z">Annuler</button>
-        <button id="delBtn" class="danger">Suppr. sélection</button>
-        <button onclick="clearAll()">Tout effacer</button>
+        <button onclick="undo()" title="Ctrl+Z" data-i18n="m.undo">Undo</button>
+        <button id="delBtn" class="danger" data-i18n="m.delete">Delete selection</button>
+        <button onclick="clearAll()" data-i18n="m.clear">Clear all</button>
       </div>
 
-      <button id="exportBtn" class="primary">Exporter l'image</button>
+      <button id="exportBtn" class="primary" data-i18n="m.export">Export image</button>
 
-      <div class="hint">
-        <b>Clic</b> : sélection / nouveau &nbsp;·&nbsp; <b>Glisser</b> : déplacer / étirer<br>
-        <b>Entrée</b> : fixer &nbsp;·&nbsp; <b>Clic droit</b> : déplacer la vue
+      <div class="hint" data-i18n-html="m.hint">
+        <b>Click</b> select or new segment &nbsp;·&nbsp; <b>Drag</b> move or stretch<br>
+        <b>Enter</b> confirm &nbsp;·&nbsp; <b>Right click</b> pan the view
       </div>
     </div>
 
     <div class="canvas-wrap">
-      <div class="empty-state" id="empty-state">Chargez une photo pour commencer à mesurer.</div>
+      <div class="empty-state" id="empty-state" data-i18n="m.empty">Load a photo to start measuring.</div>
       <canvas id="canvas"></canvas>
     </div>
   </div>
@@ -332,6 +350,16 @@ const fileInput = document.getElementById('fileInput');
 const calibInput = document.getElementById('calib');
 const emptyState = document.getElementById('empty-state');
 const canvasWrap = document.querySelector('.canvas-wrap');
+const fileNameEl = document.getElementById('fileName');
+const T = I18N.t;
+let loadedFileName = '';
+
+function updateFileName() {
+    fileNameEl.textContent = loadedFileName || T('m.noFile');
+    fileNameEl.title = loadedFileName;
+}
+updateFileName();
+document.addEventListener('langchange', updateFileName);
 
 let img = new Image();
 let imgDecoded = false;
@@ -356,6 +384,9 @@ resize();
 calibInput.onchange = () => draw();
 
 fileInput.onchange = (e) => {
+    if (!e.target.files.length) return;
+    loadedFileName = e.target.files[0].name;
+    updateFileName();
     const reader = new FileReader();
     reader.onload = (event) => {
         img.onload = () => {
@@ -502,7 +533,7 @@ function drawScaleLine(a, isSelected) {
 
 // --- ACTIONS ---
 function undo() { annotations.pop(); selectedIdx = -1; draw(); }
-function clearAll() { if(confirm("Tout effacer ?")) { annotations = []; selectedIdx = -1; draw(); } }
+function clearAll() { if(confirm(T('m.confirmClear'))) { annotations = []; selectedIdx = -1; draw(); } }
 document.getElementById('delBtn').onclick = () => {
     if (selectedIdx !== -1) { annotations.splice(selectedIdx, 1); selectedIdx = -1; draw(); }
 };
@@ -536,7 +567,7 @@ document.getElementById('exportBtn').onclick = () => {
     });
 
     const link = document.createElement('a');
-    link.download = 'mesures_' + calibInput.options[calibInput.selectedIndex].text.split(' ')[0] + '.png';
+    link.download = T('m.exportName') + '_' + calibInput.options[calibInput.selectedIndex].text.split(' ')[0] + '.png';
     link.href = out.toDataURL();
     link.click();
 };

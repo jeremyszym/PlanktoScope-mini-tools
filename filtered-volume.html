@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Filtered Water Volume — Plankton Net</title>
+<title data-i18n="fv.pageTitle">PlanktoScope · Filtered Water Volume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -394,6 +394,8 @@
     letter-spacing: 0.02em;
   }
 
+  .contenu-etroit{ max-width: 760px; }
+
   @media (max-width: 480px){
     .duo{ grid-template-columns: 1fr; }
     .carte{ padding: 22px; }
@@ -402,6 +404,8 @@
     .coord-inputs.sans-sec{ grid-template-columns: 1fr 1fr; }
   }
 </style>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/i18n.js"></script>
 </head>
 <body>
 
@@ -414,19 +418,21 @@
       <a href="measure.html">Measure Tool</a>
       <a href="ecotaxa-editor.html">EcoTaxa Editor</a>
     </nav>
-    <h1>Filtered Water Volume</h1>
-    <p class="sous-titre">
+    <h1 data-i18n="fv.title">Filtered Water Volume</h1>
+    <p class="sous-titre" data-i18n="fv.subtitle">
       Calculate the volume of water sampled by a plankton net tow,
       modeled as the cylinder described by the net opening over the tow length.
     </p>
   </header>
 
+  <div class="contenu-etroit">
+
   <div class="schema" id="schema-svg"></div>
 
   <div class="modes">
-    <button class="mode-btn actif" data-mode="vitesse">Speed &amp; Time</button>
-    <button class="mode-btn" data-mode="gps">Two GPS Points</button>
-    <button class="mode-btn" data-mode="vertical">Vertical Net</button>
+    <button class="mode-btn actif" data-mode="vitesse" data-i18n="fv.mode.speed">Speed &amp; Time</button>
+    <button class="mode-btn" data-mode="gps" data-i18n="fv.mode.gps">Two GPS Points</button>
+    <button class="mode-btn" data-mode="vertical" data-i18n="fv.mode.vertical">Vertical Net</button>
   </div>
 
   <div class="carte">
@@ -434,26 +440,26 @@
     <!-- MODE SPEED & TIME -->
     <div class="panneau actif" id="panneau-vitesse">
       <div class="champ">
-        <label>Net opening diameter <span class="unite">cm</span></label>
-        <input type="number" step="any" id="v-diametre" placeholder="e.g. 60">
+        <label><span data-i18n="fv.diameter">Net opening diameter</span> <span class="unite">cm</span></label>
+        <input type="number" step="any" id="v-diametre" placeholder="e.g. 60" data-eg="60">
       </div>
       <div class="champ">
-        <label>Towing speed <span class="unite">knots (kt)</span></label>
-        <input type="number" step="any" id="v-vitesse" placeholder="e.g. 2">
+        <label><span data-i18n="fv.speed">Towing speed</span> <span class="unite" data-i18n="fv.unit.knots">knots (kt)</span></label>
+        <input type="number" step="any" id="v-vitesse" placeholder="e.g. 2" data-eg="2">
       </div>
       <div class="champ">
-        <label>Tow duration <span class="unite">minutes</span></label>
-        <input type="number" step="any" id="v-temps" placeholder="e.g. 5">
+        <label><span data-i18n="fv.duration">Tow duration</span> <span class="unite" data-i18n="fv.unit.minutes">minutes</span></label>
+        <input type="number" step="any" id="v-temps" placeholder="e.g. 5" data-eg="5">
       </div>
 
       <hr class="separateur">
 
       <div class="champ">
-        <label>Collected sample volume <span class="unite">mL</span></label>
-        <input type="number" step="any" id="v-collecte" placeholder="e.g. 50 (optional)">
+        <label><span data-i18n="fv.collected">Collected sample volume</span> <span class="unite">mL</span></label>
+        <input type="number" step="any" id="v-collecte" placeholder="e.g. 50 (optional)" data-i18n-placeholder="fv.egOptional">
       </div>
 
-      <button class="calculer" onclick="calculerVitesse()">Calculate Volume</button>
+      <button class="calculer" onclick="calculerVitesse()" data-i18n="fv.calculate">Calculate Volume</button>
       <div class="erreur" id="erreur-vitesse"></div>
       <div class="resultat" id="resultat-vitesse"></div>
     </div>
@@ -461,27 +467,27 @@
     <!-- MODE GPS -->
     <div class="panneau" id="panneau-gps">
       <div class="champ">
-        <label>Net opening diameter <span class="unite">cm</span></label>
-        <input type="number" step="any" id="g-diametre" placeholder="e.g. 60">
+        <label><span data-i18n="fv.diameter">Net opening diameter</span> <span class="unite">cm</span></label>
+        <input type="number" step="any" id="g-diametre" placeholder="e.g. 60" data-eg="60">
       </div>
 
       <div class="champ">
-        <label>Coordinate format</label>
+        <label for="g-format" data-i18n="fv.coordFormat">Coordinate format</label>
         <select id="g-format" onchange="changerFormatGPS()">
-          <option value="dd">Decimal Degrees — DD</option>
-          <option value="ddm">Degrees Decimal Minutes — DDM</option>
-          <option value="dms">Degrees Minutes Seconds — DMS</option>
+          <option value="dd" data-i18n="fv.fmt.dd">Decimal degrees (DD)</option>
+          <option value="ddm" data-i18n="fv.fmt.ddm">Degrees decimal minutes (DDM)</option>
+          <option value="dms" data-i18n="fv.fmt.dms">Degrees minutes seconds (DMS)</option>
         </select>
       </div>
 
-      <div class="duo-titre">Start Point</div>
+      <div class="duo-titre" data-i18n="fv.start">Start Point</div>
 
       <div class="coord-champ">
-        <label>Latitude</label>
+        <label data-i18n="fv.lat">Latitude</label>
         <div class="coord-inputs" id="grid-lat1">
           <input type="number" step="any" min="0" id="g-lat1-deg" placeholder="deg">
-          <input type="number" step="any" min="0" max="59" id="g-lat1-min" placeholder="min">
-          <input type="number" step="any" min="0" max="59.999" id="g-lat1-sec" placeholder="sec">
+          <input type="number" step="any" min="0" max="59" id="g-lat1-min" placeholder="min" data-i18n-placeholder="fv.min">
+          <input type="number" step="any" min="0" max="59.999" id="g-lat1-sec" placeholder="sec" data-i18n-placeholder="fv.sec">
           <select id="g-lat1-dir">
             <option value="N">N</option>
             <option value="S">S</option>
@@ -490,26 +496,26 @@
       </div>
 
       <div class="coord-champ">
-        <label>Longitude</label>
+        <label data-i18n="fv.lon">Longitude</label>
         <div class="coord-inputs" id="grid-lon1">
           <input type="number" step="any" min="0" id="g-lon1-deg" placeholder="deg">
-          <input type="number" step="any" min="0" max="59" id="g-lon1-min" placeholder="min">
-          <input type="number" step="any" min="0" max="59.999" id="g-lon1-sec" placeholder="sec">
+          <input type="number" step="any" min="0" max="59" id="g-lon1-min" placeholder="min" data-i18n-placeholder="fv.min">
+          <input type="number" step="any" min="0" max="59.999" id="g-lon1-sec" placeholder="sec" data-i18n-placeholder="fv.sec">
           <select id="g-lon1-dir">
             <option value="E">E</option>
-            <option value="W">W</option>
+            <option value="W" data-i18n="fv.dir.W">W</option>
           </select>
         </div>
       </div>
 
-      <div class="duo-titre">End Point</div>
+      <div class="duo-titre" data-i18n="fv.end">End Point</div>
 
       <div class="coord-champ">
-        <label>Latitude</label>
+        <label data-i18n="fv.lat">Latitude</label>
         <div class="coord-inputs" id="grid-lat2">
           <input type="number" step="any" min="0" id="g-lat2-deg" placeholder="deg">
-          <input type="number" step="any" min="0" max="59" id="g-lat2-min" placeholder="min">
-          <input type="number" step="any" min="0" max="59.999" id="g-lat2-sec" placeholder="sec">
+          <input type="number" step="any" min="0" max="59" id="g-lat2-min" placeholder="min" data-i18n-placeholder="fv.min">
+          <input type="number" step="any" min="0" max="59.999" id="g-lat2-sec" placeholder="sec" data-i18n-placeholder="fv.sec">
           <select id="g-lat2-dir">
             <option value="N">N</option>
             <option value="S">S</option>
@@ -518,14 +524,14 @@
       </div>
 
       <div class="coord-champ">
-        <label>Longitude</label>
+        <label data-i18n="fv.lon">Longitude</label>
         <div class="coord-inputs" id="grid-lon2">
           <input type="number" step="any" min="0" id="g-lon2-deg" placeholder="deg">
-          <input type="number" step="any" min="0" max="59" id="g-lon2-min" placeholder="min">
-          <input type="number" step="any" min="0" max="59.999" id="g-lon2-sec" placeholder="sec">
+          <input type="number" step="any" min="0" max="59" id="g-lon2-min" placeholder="min" data-i18n-placeholder="fv.min">
+          <input type="number" step="any" min="0" max="59.999" id="g-lon2-sec" placeholder="sec" data-i18n-placeholder="fv.sec">
           <select id="g-lon2-dir">
             <option value="E">E</option>
-            <option value="W">W</option>
+            <option value="W" data-i18n="fv.dir.W">W</option>
           </select>
         </div>
       </div>
@@ -533,11 +539,11 @@
       <hr class="separateur">
 
       <div class="champ">
-        <label>Collected sample volume <span class="unite">mL</span></label>
-        <input type="number" step="any" id="g-collecte" placeholder="e.g. 50 (optional)">
+        <label><span data-i18n="fv.collected">Collected sample volume</span> <span class="unite">mL</span></label>
+        <input type="number" step="any" id="g-collecte" placeholder="e.g. 50 (optional)" data-i18n-placeholder="fv.egOptional">
       </div>
 
-      <button class="calculer" onclick="calculerGPS()">Calculate Volume</button>
+      <button class="calculer" onclick="calculerGPS()" data-i18n="fv.calculate">Calculate Volume</button>
       <div class="erreur" id="erreur-gps"></div>
       <div class="resultat" id="resultat-gps"></div>
     </div>
@@ -545,39 +551,43 @@
     <!-- MODE VERTICAL -->
     <div class="panneau" id="panneau-vertical">
       <div class="champ">
-        <label>Net opening diameter <span class="unite">cm</span></label>
-        <input type="number" step="any" id="t-diametre" placeholder="e.g. 60">
+        <label><span data-i18n="fv.diameter">Net opening diameter</span> <span class="unite">cm</span></label>
+        <input type="number" step="any" id="t-diametre" placeholder="e.g. 60" data-eg="60">
       </div>
       <div class="duo">
         <div class="champ">
-          <label>Minimum depth <span class="unite">meters</span></label>
-          <input type="number" step="any" id="t-prof-min" placeholder="e.g. 0">
+          <label><span data-i18n="fv.depthMin">Minimum depth</span> <span class="unite" data-i18n="fv.unit.meters">meters</span></label>
+          <input type="number" step="any" id="t-prof-min" placeholder="e.g. 0" data-eg="0">
         </div>
         <div class="champ">
-          <label>Maximum depth <span class="unite">meters</span></label>
-          <input type="number" step="any" id="t-prof-max" placeholder="e.g. 50">
+          <label><span data-i18n="fv.depthMax">Maximum depth</span> <span class="unite" data-i18n="fv.unit.meters">meters</span></label>
+          <input type="number" step="any" id="t-prof-max" placeholder="e.g. 50" data-eg="50">
         </div>
       </div>
 
       <hr class="separateur">
 
       <div class="champ">
-        <label>Collected sample volume <span class="unite">mL</span></label>
-        <input type="number" step="any" id="t-collecte" placeholder="e.g. 50 (optional)">
+        <label><span data-i18n="fv.collected">Collected sample volume</span> <span class="unite">mL</span></label>
+        <input type="number" step="any" id="t-collecte" placeholder="e.g. 50 (optional)" data-i18n-placeholder="fv.egOptional">
       </div>
 
-      <button class="calculer" onclick="calculerVertical()">Calculate Volume</button>
+      <button class="calculer" onclick="calculerVertical()" data-i18n="fv.calculate">Calculate Volume</button>
       <div class="erreur" id="erreur-vertical"></div>
       <div class="resultat" id="resultat-vertical"></div>
     </div>
 
   </div>
 
-  <footer>V = π · (D/2)² · L — cylinder equivalent to the net tow</footer>
+  <footer data-i18n="fv.footer">V = π · (D/2)² · L · cylinder equivalent to the net tow</footer>
+  </div>
 </div>
 
 <script>
+  const T = I18N.t;
+
   // --- cylinder diagram (FairScope blue) ---
+  function dessinerSchema(){
   document.getElementById('schema-svg').innerHTML = `
     <svg width="220" height="140" viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -602,9 +612,19 @@
         <path d="M 130 70 q 6 -8 12 0 t 12 0 t 12 0 t 12 0" stroke="#076ECA" stroke-width="1.4" fill="none"/>
         <path d="M 130 90 q 6 -8 12 0 t 12 0 t 12 0 t 12 0" stroke="#076ECA" stroke-width="1.4" fill="none"/>
       </g>
-      <text x="190" y="120" fill="#5b6b76" font-family="Poppins, sans-serif" font-weight="500" font-size="9" text-anchor="end">plankton</text>
+      <text x="190" y="120" fill="#5b6b76" font-family="Poppins, sans-serif" font-weight="500" font-size="9" text-anchor="end">${T('fv.plankton')}</text>
     </svg>
   `;
+  }
+  dessinerSchema();
+
+  // "e.g. 60" style placeholders
+  function placeholdersExemple(){
+    document.querySelectorAll('[data-eg]').forEach(el => {
+      el.placeholder = T('fv.eg', { v: el.dataset.eg });
+    });
+  }
+  placeholdersExemple();
 
   // --- tab switching ---
   document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -616,6 +636,9 @@
     });
   });
 
+  // Last calculation run in each panel, so it can be redone in the new language
+  const dernierCalcul = {};
+
   function afficherErreur(id, message){
     const el = document.getElementById(id);
     el.textContent = message;
@@ -626,7 +649,7 @@
   }
 
   function formatNombre(n, decimales){
-    return n.toLocaleString('en-US', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+    return I18N.num(n, decimales);
   }
 
   function afficherResultat(id, volumeM3, detailsHtml, volumeCollecteMl){
@@ -639,19 +662,18 @@
       const facteur = volumeMl / volumeCollecteMl;
       blocFacteur = `
         <div class="facteur">
-          <div class="label-res">Concentration Factor</div>
+          <div class="label-res">${T('fv.res.factor')}</div>
           <div class="valeur-facteur">×&nbsp;${formatNombre(facteur, 0)}</div>
-          <div class="detail">1 mL of sample represents ${formatNombre(facteur, 0)} mL of filtered water
-            (${formatNombre(volumeMl, 0)} mL filtered ÷ ${formatNombre(volumeCollecteMl, 1)} mL collected)</div>
+          <div class="detail">${T('fv.res.factorDetail', { f: formatNombre(facteur, 0), filtered: formatNombre(volumeMl, 0), collected: formatNombre(volumeCollecteMl, 1) })}</div>
         </div>
       `;
     }
 
     el.innerHTML = `
-      <div class="label-res">Filtered Water Volume</div>
+      <div class="label-res">${T('fv.res.volume')}</div>
       <div class="valeur-res">${formatNombre(volumeL, 1)}<span class="unite-res">L</span></div>
       <div class="detail">
-        i.e. ${formatNombre(volumeM3, 4)} m³<br>
+        ${T('fv.res.ie', { v: formatNombre(volumeM3, 4) })}<br>
         ${detailsHtml}
       </div>
       ${blocFacteur}
@@ -661,6 +683,7 @@
 
   // --- MODE SPEED & TIME ---
   function calculerVitesse(){
+    dernierCalcul.vitesse = calculerVitesse;
     masquerErreur('erreur-vitesse');
     document.getElementById('resultat-vitesse').classList.remove('visible');
 
@@ -669,15 +692,15 @@
     const tempsMin = parseFloat(document.getElementById('v-temps').value);
 
     if (!diametreCm || diametreCm <= 0){
-      afficherErreur('erreur-vitesse', 'Enter a valid net diameter (> 0 cm).');
+      afficherErreur('erreur-vitesse', T('fv.err.diameter'));
       return;
     }
     if (!vitesseKt || vitesseKt <= 0){
-      afficherErreur('erreur-vitesse', 'Enter a valid towing speed (> 0 knot).');
+      afficherErreur('erreur-vitesse', T('fv.err.speed'));
       return;
     }
     if (!tempsMin || tempsMin <= 0){
-      afficherErreur('erreur-vitesse', 'Enter a valid tow duration (> 0 minute).');
+      afficherErreur('erreur-vitesse', T('fv.err.duration'));
       return;
     }
 
@@ -693,9 +716,8 @@
     afficherResultat(
       'resultat-vitesse',
       volume,
-      `tow length: ${formatNombre(longueur, 1)} m
-       (${formatNombre(vitesseMS, 3)} m/s × ${formatNombre(tempsS, 0)} s)<br>
-       opening area: ${formatNombre(Math.PI * rayon * rayon, 4)} m²`,
+      `${T('fv.res.towLength', { l: formatNombre(longueur, 1), s: formatNombre(vitesseMS, 3), t: formatNombre(tempsS, 0) })}<br>
+       ${T('fv.res.area', { a: formatNombre(Math.PI * rayon * rayon, 4) })}`,
       collecteMl
     );
   }
@@ -715,16 +737,16 @@
         grid.classList.add('sans-min-sec');
         minInput.style.display = 'none';
         secInput.style.display = 'none';
-        degInput.placeholder = 'e.g. 48.3904';
+        degInput.placeholder = T('fv.eg', { v: '48.3904' });
       } else if (format === 'ddm'){
         grid.classList.add('sans-sec');
         minInput.style.display = '';
         secInput.style.display = 'none';
-        degInput.placeholder = 'deg';
+        degInput.placeholder = T('fv.deg');
       } else {
         minInput.style.display = '';
         secInput.style.display = '';
-        degInput.placeholder = 'deg';
+        degInput.placeholder = T('fv.deg');
       }
     });
   }
@@ -768,6 +790,7 @@
   }
 
   function calculerGPS(){
+    dernierCalcul.gps = calculerGPS;
     masquerErreur('erreur-gps');
     document.getElementById('resultat-gps').classList.remove('visible');
 
@@ -778,22 +801,22 @@
     const lon2 = lireCoordonnee('lon2');
 
     if (!diametreCm || diametreCm <= 0){
-      afficherErreur('erreur-gps', 'Enter a valid net diameter (> 0 cm).');
+      afficherErreur('erreur-gps', T('fv.err.diameter'));
       return;
     }
     if ([lat1, lon1, lat2, lon2].some(v => isNaN(v))){
-      afficherErreur('erreur-gps', 'Fill in the 4 GPS coordinates for both points.');
+      afficherErreur('erreur-gps', T('fv.err.coords'));
       return;
     }
     if (Math.abs(lat1) > 90 || Math.abs(lat2) > 90 || Math.abs(lon1) > 180 || Math.abs(lon2) > 180){
-      afficherErreur('erreur-gps', 'Coordinates out of range (latitude ±90°, longitude ±180°).');
+      afficherErreur('erreur-gps', T('fv.err.range'));
       return;
     }
 
     const longueur = distanceHaversine(lat1, lon1, lat2, lon2);
 
     if (longueur === 0){
-      afficherErreur('erreur-gps', 'Both points are identical: distance is zero.');
+      afficherErreur('erreur-gps', T('fv.err.same'));
       return;
     }
 
@@ -805,14 +828,15 @@
     afficherResultat(
       'resultat-gps',
       volume,
-      `distance traveled (Haversine): ${formatNombre(longueur, 1)} m<br>
-       opening area: ${formatNombre(Math.PI * rayon * rayon, 4)} m²`,
+      `${T('fv.res.distance', { l: formatNombre(longueur, 1) })}<br>
+       ${T('fv.res.area', { a: formatNombre(Math.PI * rayon * rayon, 4) })}`,
       collecteMl
     );
   }
 
   // --- MODE VERTICAL (vertical tow between two depths) ---
   function calculerVertical(){
+    dernierCalcul.vertical = calculerVertical;
     masquerErreur('erreur-vertical');
     document.getElementById('resultat-vertical').classList.remove('visible');
 
@@ -821,19 +845,19 @@
     const profMax = parseFloat(document.getElementById('t-prof-max').value);
 
     if (!diametreCm || diametreCm <= 0){
-      afficherErreur('erreur-vertical', 'Enter a valid net diameter (> 0 cm).');
+      afficherErreur('erreur-vertical', T('fv.err.diameter'));
       return;
     }
     if (isNaN(profMin) || isNaN(profMax)){
-      afficherErreur('erreur-vertical', 'Enter both minimum and maximum depths.');
+      afficherErreur('erreur-vertical', T('fv.err.depths'));
       return;
     }
     if (profMin < 0 || profMax < 0){
-      afficherErreur('erreur-vertical', 'Depths must be positive (0 = surface).');
+      afficherErreur('erreur-vertical', T('fv.err.positive'));
       return;
     }
     if (profMax <= profMin){
-      afficherErreur('erreur-vertical', 'Maximum depth must be greater than minimum depth.');
+      afficherErreur('erreur-vertical', T('fv.err.order'));
       return;
     }
 
@@ -846,15 +870,26 @@
     afficherResultat(
       'resultat-vertical',
       volume,
-      `sampled water column: ${formatNombre(longueur, 1)} m
-       (from ${formatNombre(profMin, 1)} m to ${formatNombre(profMax, 1)} m depth)<br>
-       opening area: ${formatNombre(Math.PI * rayon * rayon, 4)} m²`,
+      `${T('fv.res.column', { l: formatNombre(longueur, 1), a: formatNombre(profMin, 1), b: formatNombre(profMax, 1) })}<br>
+       ${T('fv.res.area', { a: formatNombre(Math.PI * rayon * rayon, 4) })}`,
       collecteMl
     );
   }
 
   // initialize GPS field visibility for default format (DD)
   changerFormatGPS();
+
+  // Redraw everything built by this script when the language changes
+  document.addEventListener('langchange', () => {
+    dessinerSchema();
+    placeholdersExemple();
+    changerFormatGPS();
+    ['vitesse', 'gps', 'vertical'].forEach(mode => {
+      const shown = document.getElementById('resultat-' + mode).classList.contains('visible')
+                 || document.getElementById('erreur-' + mode).classList.contains('visible');
+      if(shown && dernierCalcul[mode]) dernierCalcul[mode]();
+    });
+  });
 </script>
 </body>
 </html>

@@ -116,8 +116,8 @@
       'fv.res.column': 'sampled water column: {l} m (from {a} m to {b} m depth)',
 
       // ---- EcoTaxa Editor (ecotaxa-editor.html) ----
-      'et.pageTitle': 'PlanktoScope · EcoTaxa ZIP Editor',
-      'et.title': 'PlanktoScope · EcoTaxa ZIP Editor',
+      'et.pageTitle': 'PlanktoScope · EcoTaxa Metadata Editor',
+      'et.title': 'PlanktoScope · EcoTaxa Metadata Editor',
       'et.subtitle': 'Load a segmentation export (images + EcoTaxa TSV), review and correct the shared sample and acquisition metadata, browse every detected object, and export a corrected ZIP. Everything runs in your browser. Nothing is uploaded.',
       'et.drop': 'Drop an EcoTaxa export ZIP here, or click to browse',
       'et.dropSub': 'Images + one .tsv metadata file, exactly as exported by the PlanktoScope segmentation pipeline',
@@ -149,7 +149,11 @@
       'et.low': 'Low Mag ({v} µm/px)',
       'et.count.one': '{n} object',
       'et.count.many': '{n} objects',
-      'et.exportFailed': 'Export failed: {msg}'
+      'et.exportFailed': 'Export failed: {msg}',
+      'et.multiSample': 'This ZIP holds {n} different sample_id values. Editing this field gives them all the new value.',
+      'et.mapTitle': 'Sample position',
+      'et.mapInvalid': 'Enter a valid latitude (−90 to 90) and longitude (−180 to 180) to see the position.',
+      'et.mapCenter': 'Center the map on the sample'
     },
 
     fr: {
@@ -243,8 +247,8 @@
       'fv.res.distance': 'distance parcourue (formule de Haversine) {l} m',
       'fv.res.column': 'colonne d\'eau échantillonnée {l} m (de {a} m à {b} m de profondeur)',
 
-      'et.pageTitle': 'PlanktoScope · Éditeur de ZIP EcoTaxa',
-      'et.title': 'PlanktoScope · Éditeur de ZIP EcoTaxa',
+      'et.pageTitle': 'PlanktoScope · Éditeur de métadonnées EcoTaxa',
+      'et.title': 'PlanktoScope · Éditeur de métadonnées EcoTaxa',
       'et.subtitle': 'Chargez un export de segmentation (images + TSV EcoTaxa), vérifiez et corrigez les métadonnées communes d\'échantillon et d\'acquisition, parcourez chaque objet détecté, puis exportez un ZIP corrigé. Tout se passe dans votre navigateur. Rien n\'est envoyé.',
       'et.drop': 'Déposez ici un ZIP exporté pour EcoTaxa, ou cliquez pour le choisir',
       'et.dropSub': 'Les images et un fichier .tsv de métadonnées, tels qu\'exportés par la segmentation du PlanktoScope',
@@ -276,7 +280,11 @@
       'et.low': 'Low Mag ({v} µm/px)',
       'et.count.one': '{n} objet',
       'et.count.many': '{n} objets',
-      'et.exportFailed': 'L\'export a échoué. {msg}'
+      'et.exportFailed': 'L\'export a échoué. {msg}',
+      'et.multiSample': 'Ce ZIP contient {n} valeurs différentes de sample_id. Modifier ce champ leur donne à toutes la nouvelle valeur.',
+      'et.mapTitle': 'Position de l\'échantillon',
+      'et.mapInvalid': 'Entrez une latitude (−90 à 90) et une longitude (−180 à 180) valides pour voir la position.',
+      'et.mapCenter': 'Recentrer la carte sur l\'échantillon'
     }
   };
 

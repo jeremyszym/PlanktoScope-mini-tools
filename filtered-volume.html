@@ -396,6 +396,24 @@
 
   .contenu-etroit{ max-width: 760px; }
 
+  /* Coordinates out of range */
+  .coord-inputs input.invalide{ border-color: var(--danger, #d93025) !important; background: #fdf1f0; }
+  .coord-erreur{ display: none; margin-top: 6px; font-size: 12px; font-weight: 500; color: var(--danger, #d93025); }
+  .coord-erreur.visible{ display: block; }
+
+  /* Mini map of the tow between the two GPS points */
+  .carte-trait{ margin: 22px 0 6px; }
+  .carte-trait-tete{ display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .carte-trait-tete .titre{ font-size: 13px; font-weight: 600; color: var(--noir); }
+  .carte-trait-tete .dist{ font-size: 12px; color: var(--gris-texte); }
+  .carte-trait-boite{ position: relative; height: 240px; border: 1.5px solid var(--gris-bordure); border-radius: 12px; overflow: hidden; background: #dbe9f5; }
+  .carte-trait-boite .leaflet-container{ position: absolute; inset: 0; background: #dbe9f5; font-family: var(--police); }
+  .carte-trait-vide{ position: absolute; inset: 0; z-index: 600; display: none; align-items: center; justify-content: center; text-align: center; padding: 18px; font-size: 12.5px; color: var(--gris-texte); background: rgba(251,250,247,0.92); }
+  .carte-trait-boite.vide .carte-trait-vide{ display: flex; }
+  .carte-trait-recadrer{ position: absolute; right: 8px; bottom: 22px; z-index: 500; font-family: var(--police); font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 7px; border: 1.5px solid var(--gris-bordure); background: #fff; color: var(--noir); cursor: pointer; }
+  .carte-trait-recadrer:hover{ border-color: var(--bleu); color: var(--bleu); }
+  .etiquette-point.leaflet-tooltip{ font-family: var(--police); font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; }
+
   .aide{ margin-top: 6px; font-size: 12px; line-height: 1.5; color: var(--gris-texte); }
 
   /* Copy button inside the blue result block */
@@ -422,6 +440,8 @@
     .coord-inputs.sans-sec{ grid-template-columns: 1fr 1fr; }
   }
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <link rel="stylesheet" href="assets/site.css">
@@ -507,27 +527,29 @@
       <div class="coord-champ">
         <label data-i18n="fv.lat">Latitude</label>
         <div class="coord-inputs" id="grid-lat1">
-          <input type="number" step="any" min="0" id="g-lat1-deg" placeholder="deg">
-          <input type="number" step="any" min="0" max="59" id="g-lat1-min" placeholder="min" data-i18n-placeholder="fv.min">
+          <input type="number" step="any" min="0" max="90" id="g-lat1-deg" placeholder="deg" inputmode="decimal">
+          <input type="number" step="any" min="0" max="59.999" id="g-lat1-min" placeholder="min" data-i18n-placeholder="fv.min">
           <input type="number" step="any" min="0" max="59.999" id="g-lat1-sec" placeholder="sec" data-i18n-placeholder="fv.sec">
           <select id="g-lat1-dir">
             <option value="N">N</option>
             <option value="S">S</option>
           </select>
         </div>
+        <div class="coord-erreur" id="err-lat1" role="alert"></div>
       </div>
 
       <div class="coord-champ">
         <label data-i18n="fv.lon">Longitude</label>
         <div class="coord-inputs" id="grid-lon1">
-          <input type="number" step="any" min="0" id="g-lon1-deg" placeholder="deg">
-          <input type="number" step="any" min="0" max="59" id="g-lon1-min" placeholder="min" data-i18n-placeholder="fv.min">
+          <input type="number" step="any" min="0" max="180" id="g-lon1-deg" placeholder="deg" inputmode="decimal">
+          <input type="number" step="any" min="0" max="59.999" id="g-lon1-min" placeholder="min" data-i18n-placeholder="fv.min">
           <input type="number" step="any" min="0" max="59.999" id="g-lon1-sec" placeholder="sec" data-i18n-placeholder="fv.sec">
           <select id="g-lon1-dir">
             <option value="E">E</option>
             <option value="W" data-i18n="fv.dir.W">W</option>
           </select>
         </div>
+        <div class="coord-erreur" id="err-lon1" role="alert"></div>
       </div>
 
       <div class="duo-titre" data-i18n="fv.end">End Point</div>
@@ -535,26 +557,39 @@
       <div class="coord-champ">
         <label data-i18n="fv.lat">Latitude</label>
         <div class="coord-inputs" id="grid-lat2">
-          <input type="number" step="any" min="0" id="g-lat2-deg" placeholder="deg">
-          <input type="number" step="any" min="0" max="59" id="g-lat2-min" placeholder="min" data-i18n-placeholder="fv.min">
+          <input type="number" step="any" min="0" max="90" id="g-lat2-deg" placeholder="deg" inputmode="decimal">
+          <input type="number" step="any" min="0" max="59.999" id="g-lat2-min" placeholder="min" data-i18n-placeholder="fv.min">
           <input type="number" step="any" min="0" max="59.999" id="g-lat2-sec" placeholder="sec" data-i18n-placeholder="fv.sec">
           <select id="g-lat2-dir">
             <option value="N">N</option>
             <option value="S">S</option>
           </select>
         </div>
+        <div class="coord-erreur" id="err-lat2" role="alert"></div>
       </div>
 
       <div class="coord-champ">
         <label data-i18n="fv.lon">Longitude</label>
         <div class="coord-inputs" id="grid-lon2">
-          <input type="number" step="any" min="0" id="g-lon2-deg" placeholder="deg">
-          <input type="number" step="any" min="0" max="59" id="g-lon2-min" placeholder="min" data-i18n-placeholder="fv.min">
+          <input type="number" step="any" min="0" max="180" id="g-lon2-deg" placeholder="deg" inputmode="decimal">
+          <input type="number" step="any" min="0" max="59.999" id="g-lon2-min" placeholder="min" data-i18n-placeholder="fv.min">
           <input type="number" step="any" min="0" max="59.999" id="g-lon2-sec" placeholder="sec" data-i18n-placeholder="fv.sec">
           <select id="g-lon2-dir">
             <option value="E">E</option>
             <option value="W" data-i18n="fv.dir.W">W</option>
           </select>
+        </div>
+        <div class="coord-erreur" id="err-lon2" role="alert"></div>
+      </div>
+
+      <div class="carte-trait">
+        <div class="carte-trait-tete">
+          <span class="titre" data-i18n="fv.map.title">Tow track</span>
+          <span class="dist" id="carte-trait-dist"></span>
+        </div>
+        <div class="carte-trait-boite vide" id="carte-trait-boite">
+          <div class="carte-trait-vide" data-i18n="fv.map.empty">Fill in both points to see the tow on the map.</div>
+          <button type="button" class="carte-trait-recadrer" id="carte-trait-recadrer" data-i18n="fv.map.fit">Fit the track</button>
         </div>
       </div>
 
@@ -907,6 +942,11 @@
       afficherErreur('erreur-gps', T('fv.err.coords'));
       return;
     }
+    const pb = COORDS.map(afficherVerifCoord).find(r => !r.ok);
+    if (pb){
+      afficherErreur('erreur-gps', T(pb.cle || 'fv.err.coords'));
+      return;
+    }
     if (Math.abs(lat1) > 90 || Math.abs(lat2) > 90 || Math.abs(lon1) > 180 || Math.abs(lon2) > 180){
       afficherErreur('erreur-gps', T('fv.err.range'));
       return;
@@ -975,6 +1015,144 @@
     );
   }
 
+  // --- GPS: live check of the coordinate limits ---
+  // Latitude 0 to 90°, longitude 0 to 180° (the N/S/E/W menu gives the sign),
+  // minutes and seconds below 60.
+  const COORDS = ['lat1', 'lon1', 'lat2', 'lon2'];
+
+  function verifierCoord(id){
+    const format = document.getElementById('g-format').value;
+    const champ = n => document.getElementById('g-' + id + '-' + n);
+    const deg = champ('deg'), min = champ('min'), sec = champ('sec');
+    const max = id.startsWith('lat') ? 90 : 180;
+    const vide = deg.value.trim() === '';
+    const r = { ok: false, vide, cle: null, mauvais: [] };
+    if (vide) return r;
+
+    const d = Math.abs(parseFloat(deg.value));
+    const m = format === 'dd' ? 0 : (parseFloat(min.value) || 0);
+    const s = format === 'dms' ? (parseFloat(sec.value) || 0) : 0;
+    if (isNaN(d)) { r.cle = 'fv.err.coords'; r.mauvais.push(deg); return r; }
+
+    if (format !== 'dd' && (m < 0 || m >= 60)) { r.cle = 'fv.err.minSec'; r.mauvais.push(min); }
+    if (format === 'dms' && (s < 0 || s >= 60)) { r.cle = 'fv.err.minSec'; r.mauvais.push(sec); }
+    const total = d + m / 60 + s / 3600;
+    if (d > max || (!r.cle && total > max)){
+      r.cle = id.startsWith('lat') ? 'fv.err.latMax' : 'fv.err.lonMax';
+      r.mauvais.push(deg);
+      if (d <= max){ if (m) r.mauvais.push(min); if (s) r.mauvais.push(sec); }
+    }
+    r.ok = !r.cle;
+    return r;
+  }
+
+  function afficherVerifCoord(id){
+    const r = verifierCoord(id);
+    ['deg', 'min', 'sec'].forEach(n => {
+      const el = document.getElementById('g-' + id + '-' + n);
+      el.classList.toggle('invalide', r.mauvais.includes(el));
+    });
+    const msg = document.getElementById('err-' + id);
+    msg.textContent = r.cle && r.cle !== 'fv.err.coords' ? T(r.cle) : '';
+    msg.classList.toggle('visible', !!msg.textContent);
+    return r;
+  }
+
+  // A negative value ("-4.48") becomes a positive one with S or W, as on a GPS
+  function signeVersDirection(id){
+    const deg = document.getElementById('g-' + id + '-deg');
+    const v = parseFloat(deg.value);
+    if (!isNaN(v) && v < 0){
+      deg.value = String(Math.abs(v));
+      document.getElementById('g-' + id + '-dir').value = id.startsWith('lat') ? 'S' : 'W';
+    }
+  }
+
+  // --- GPS: mini map of the tow (Leaflet + OpenStreetMap, local coastline if tiles fail) ---
+  let carteTrait = null, coucheTrait = null, terres = null;
+  fetch('assets/land-110m.geojson')
+    .then(r => r.ok ? r.json() : null)
+    .then(d => { terres = d; if (carteTrait && d) ajouterTerres(); })
+    .catch(() => {});
+
+  function ajouterTerres(){
+    L.geoJSON(terres, { interactive: false,
+      style: { color: '#9aa5b1', weight: 0.8, fillColor: '#fbfaf7', fillOpacity: 1 } })
+      .addTo(carteTrait).bringToBack();
+  }
+
+  function initCarteTrait(){
+    if (carteTrait || typeof L === 'undefined') return;
+    const boite = document.getElementById('carte-trait-boite');
+    const holder = document.createElement('div');
+    boite.prepend(holder);
+    carteTrait = L.map(holder, { worldCopyJump: true, scrollWheelZoom: false }).setView([20, 0], 1);
+    if (terres) ajouterTerres();
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(carteTrait);
+    coucheTrait = L.layerGroup().addTo(carteTrait);
+  }
+
+  function pointValide(n){
+    const a = verifierCoord('lat' + n), b = verifierCoord('lon' + n);
+    if (!a.ok || !b.ok) return null;
+    return [lireCoordonnee('lat' + n), lireCoordonnee('lon' + n)];
+  }
+
+  function majCarteTrait(recadrer){
+    const p1 = pointValide(1), p2 = pointValide(2);
+    const boite = document.getElementById('carte-trait-boite');
+    boite.classList.toggle('vide', !p1 && !p2);
+    document.getElementById('carte-trait-dist').textContent = (p1 && p2)
+      ? T('fv.map.distance', { d: formatNombre(distanceHaversine(p1[0], p1[1], p2[0], p2[1]), 0) }) : '';
+    if (!carteTrait) return;
+    coucheTrait.clearLayers();
+    if (p1 && p2){
+      L.polyline([p1, p2], { color: '#076ECA', weight: 3, dashArray: '6 6' }).addTo(coucheTrait);
+    }
+    const marque = (p, plein, cle) => L.circleMarker(p, {
+        radius: 7, weight: 2.5, color: '#076ECA', fillColor: plein ? '#076ECA' : '#ffffff', fillOpacity: 1
+      }).bindTooltip(T(cle), { permanent: true, direction: 'top', offset: [0, -8], className: 'etiquette-point' })
+        .addTo(coucheTrait);
+    if (p1) marque(p1, false, 'fv.map.start');
+    if (p2) marque(p2, true, 'fv.map.end');
+    if (!recadrer) return;
+    if (p1 && p2) carteTrait.fitBounds([p1, p2], { padding: [40, 40], maxZoom: 15 });
+    else if (p1 || p2) carteTrait.setView(p1 || p2, 9);
+  }
+
+  let minuterieCarte = null;
+  function surSaisieCoord(id){
+    afficherVerifCoord(id);
+    clearTimeout(minuterieCarte);
+    minuterieCarte = setTimeout(() => majCarteTrait(true), 250);
+  }
+
+  COORDS.forEach(id => {
+    ['deg', 'min', 'sec'].forEach(n => {
+      const el = document.getElementById('g-' + id + '-' + n);
+      el.addEventListener('input', () => surSaisieCoord(id));
+    });
+    document.getElementById('g-' + id + '-deg').addEventListener('change', () => { signeVersDirection(id); surSaisieCoord(id); });
+    document.getElementById('g-' + id + '-dir').addEventListener('change', () => surSaisieCoord(id));
+  });
+  document.getElementById('g-format').addEventListener('change', () => {
+    COORDS.forEach(afficherVerifCoord);
+    majCarteTrait(true);
+  });
+  document.getElementById('carte-trait-recadrer').addEventListener('click', () => majCarteTrait(true));
+
+  // Leaflet needs a visible box: build the map the first time the GPS tab opens
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.mode !== 'gps') return;
+      initCarteTrait();
+      setTimeout(() => { if (carteTrait){ carteTrait.invalidateSize(); majCarteTrait(true); } }, 0);
+    });
+  });
+
   // --- MODE FLOWMETER ---
   function calculerDebitmetre(){
     dernierCalcul.debitmetre = calculerDebitmetre;
@@ -1026,6 +1204,8 @@
     dessinerSchema();
     placeholdersExemple();
     changerFormatGPS();
+    COORDS.forEach(id => { if (verifierCoord(id).cle) afficherVerifCoord(id); });
+    majCarteTrait(false);
     ['vitesse', 'gps', 'vertical', 'debitmetre'].forEach(mode => {
       const shown = document.getElementById('resultat-' + mode).classList.contains('visible')
                  || document.getElementById('erreur-' + mode).classList.contains('visible');

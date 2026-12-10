@@ -525,19 +525,33 @@
   // coasts when map tiles cannot load.
   // ---------------------------------------------------------------
   let map = null, mapMarker = null, mapBox = null, mapCoords = null;
-  let landData = null;
+  // Coastline drawn under the map tiles. A light world outline loads first;
+  // if the tiles cannot load, a more detailed one (Natural Earth 1:50m) replaces it.
+  let landData = null, landLayer = null, landDetailed = false;
   const liveCoords = { lat: '', lon: '' };
 
   fetch('assets/land-110m.geojson')
     .then(r => r.ok ? r.json() : null)
-    .then(data => { landData = data; if(map && data) addLand(); })
+    .then(data => { if(data && !landDetailed){ landData = data; if(map) addLand(); } })
     .catch(() => {});
 
   function addLand(){
-    L.geoJSON(landData, {
+    if(landLayer) landLayer.remove();
+    landLayer = L.geoJSON(landData, {
       interactive: false,
-      style: { color: '#9aa5b1', weight: 0.8, fillColor: '#fbfaf7', fillOpacity: 1 }
+      style: { color: '#8a96a3', weight: 1, fillColor: '#fbfaf7', fillOpacity: 1 }
     }).addTo(map).bringToBack();
+  }
+
+  function loadDetailedLand(){
+    if(landDetailed) return;
+    landDetailed = true;
+    // Without tiles a close-up shows only water: zoom out so the coast stays in view
+    if(map) updateMap(true);
+    fetch('assets/land-50m.geojson')
+      .then(r => r.ok ? r.json() : null)
+      .then(data => { if(data){ landData = data; if(map) addLand(); } })
+      .catch(() => {});
   }
 
   function parseCoord(v, max){
@@ -582,7 +596,7 @@
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(map);
+    }).on('tileerror', loadDetailedLand).addTo(map);
     // The grid may still be laying out: measure again once it is done
     setTimeout(() => { if(map){ map.invalidateSize(); updateMap(true); } }, 0);
   }
@@ -602,7 +616,7 @@
     } else {
       mapMarker.setLatLng([lat, lon]);
     }
-    if(recenter) map.setView([lat, lon], Math.max(map.getZoom(), 5));
+    if(recenter) map.setView([lat, lon], landDetailed ? 7 : Math.max(map.getZoom(), 5));
     else map.panTo([lat, lon], { animate: true });
   }
 

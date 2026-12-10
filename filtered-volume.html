@@ -1069,16 +1069,30 @@
   }
 
   // --- GPS: mini map of the tow (Leaflet + OpenStreetMap, local coastline if tiles fail) ---
-  let carteTrait = null, coucheTrait = null, terres = null;
+  // Coastline drawn under the map tiles. A light world outline loads first;
+  // if the tiles cannot load, a more detailed one (Natural Earth 1:50m) replaces it.
+  let carteTrait = null, coucheTrait = null, terres = null, coucheTerres = null, terresDetail = false;
   fetch('assets/land-110m.geojson')
     .then(r => r.ok ? r.json() : null)
-    .then(d => { terres = d; if (carteTrait && d) ajouterTerres(); })
+    .then(d => { if (d && !terresDetail){ terres = d; if (carteTrait) ajouterTerres(); } })
     .catch(() => {});
 
   function ajouterTerres(){
-    L.geoJSON(terres, { interactive: false,
-      style: { color: '#9aa5b1', weight: 0.8, fillColor: '#fbfaf7', fillOpacity: 1 } })
+    if (coucheTerres) coucheTerres.remove();
+    coucheTerres = L.geoJSON(terres, { interactive: false,
+      style: { color: '#8a96a3', weight: 1, fillColor: '#fbfaf7', fillOpacity: 1 } })
       .addTo(carteTrait).bringToBack();
+  }
+
+  function chargerTerresDetail(){
+    if (terresDetail) return;
+    terresDetail = true;
+    // Without tiles a close-up shows only water: zoom out so the coast stays in view
+    if (carteTrait) majCarteTrait(true);
+    fetch('assets/land-50m.geojson')
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d){ terres = d; if (carteTrait) ajouterTerres(); } })
+      .catch(() => {});
   }
 
   function initCarteTrait(){
@@ -1091,7 +1105,7 @@
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(carteTrait);
+    }).on('tileerror', chargerTerresDetail).addTo(carteTrait);
     coucheTrait = L.layerGroup().addTo(carteTrait);
   }
 
@@ -1112,15 +1126,17 @@
     if (p1 && p2){
       L.polyline([p1, p2], { color: '#076ECA', weight: 3, dashArray: '6 6' }).addTo(coucheTrait);
     }
-    const marque = (p, plein, cle) => L.circleMarker(p, {
+    // Start label on the left, end label on the right, so they never cover each other
+    const marque = (p, plein, cle, cote) => L.circleMarker(p, {
         radius: 7, weight: 2.5, color: '#076ECA', fillColor: plein ? '#076ECA' : '#ffffff', fillOpacity: 1
-      }).bindTooltip(T(cle), { permanent: true, direction: 'top', offset: [0, -8], className: 'etiquette-point' })
+      }).bindTooltip(T(cle), { permanent: true, direction: cote, offset: [cote === 'left' ? -8 : 8, 0], className: 'etiquette-point' })
         .addTo(coucheTrait);
-    if (p1) marque(p1, false, 'fv.map.start');
-    if (p2) marque(p2, true, 'fv.map.end');
+    if (p2) marque(p2, true, 'fv.map.end', 'right');
+    if (p1) marque(p1, false, 'fv.map.start', 'left');
     if (!recadrer) return;
-    if (p1 && p2) carteTrait.fitBounds([p1, p2], { padding: [40, 40], maxZoom: 15 });
-    else if (p1 || p2) carteTrait.setView(p1 || p2, 9);
+    const zoomMax = terresDetail ? 8 : 15;
+    if (p1 && p2) carteTrait.fitBounds([p1, p2], { padding: [40, 40], maxZoom: zoomMax });
+    else if (p1 || p2) carteTrait.setView(p1 || p2, Math.min(9, zoomMax));
   }
 
   let minuterieCarte = null;

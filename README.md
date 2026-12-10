@@ -38,8 +38,16 @@ every series keeps its own calibration.
 
 ## 2. Generate manifest.json
 
-The site is 100% static: it cannot "scan" a folder by itself. After
-adding or changing any photos, run this from the project root:
+The site is 100% static: it cannot "scan" a folder by itself, so it
+reads the list of photos from `manifest.json`.
+
+**On GitHub this is automatic.** When you push photos to `series/`, the
+*Update manifest* workflow (`.github/workflows/update-manifest.yml`)
+regenerates `manifest.json` and commits it for you. Pull before your
+next push to get that commit.
+
+To do it by hand, for example to test locally, run this from the
+project root:
 
 ```bash
 python3 generate_manifest.py
@@ -50,7 +58,7 @@ The script prints what it found (or any naming errors) and regenerates
 
 ## 3. Test locally (optional but recommended)
 
-Opening `index.html` directly in your browser (double-click) won't
+Opening the pages directly in your browser (double-click) won't
 work: loading `manifest.json` is blocked by the browser over `file://`.
 Serve the folder with a small local server instead:
 
@@ -92,7 +100,7 @@ Every time you have a new series or new photos:
 
 ```bash
 # 1. copy the new images into series/...__medmag/ (or highmag/lowmag)
-python3 generate_manifest.py
+#    manifest.json is regenerated on GitHub by the Update manifest workflow
 git add .
 git commit -m "Add series X"
 git push
@@ -105,8 +113,14 @@ push) — nothing else to reconfigure.
 
 ```
 .
-├── index.html            ← the app (don't edit unless changing the style)
-├── generate_manifest.py  ← rerun after every photo change
+├── index.html            ← home page listing the tools
+├── focus-comparator.html ← Focus Comparator
+├── filtered-volume.html  ← Filtered Volume
+├── measure.html          ← Measure Tool
+├── ecotaxa-editor.html   ← EcoTaxa Metadata Editor
+├── assets/               ← shared style, logo, EN/FR texts (i18n.js), footer
+├── .github/workflows/    ← rebuilds manifest.json when photos change
+├── generate_manifest.py  ← builds manifest.json (run by GitHub, or by hand)
 ├── manifest.json          ← auto-generated, don't edit by hand
 ├── README.md
 └── series/
@@ -122,5 +136,6 @@ push) — nothing else to reconfigure.
 ## Changing the objective calibration
 
 If an objective changes or you add a new one, edit the `MAG_CODES`
-dictionary at the top of `generate_manifest.py`, and the `MAG_LABELS`
-object at the top of the `<script>` in `index.html` (for display).
+dictionary at the top of `generate_manifest.py`, the `MAG_KEYS`
+object in the `<script>` of `focus-comparator.html`, and the matching
+`fc.mag.*` labels in `assets/i18n.js` (for display, in English and French).

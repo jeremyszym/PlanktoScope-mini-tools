@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title data-i18n="et.pageTitle">PlanktoScope · EcoTaxa ZIP Editor</title>
+<title data-i18n="et.pageTitle">PlanktoScope · EcoTaxa Metadata Editor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
   :root{
     --bleu: #076ECA;
@@ -99,10 +101,24 @@
   select:focus, input:focus{ border-color: var(--bleu); }
 
   /* ---------- Metadata form ---------- */
-  .meta-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px 16px; }
+  .meta-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); grid-auto-flow: dense; gap: 14px 16px; }
   .field label{ display:block; font-size:11px; font-weight:600; color: var(--gris-texte); margin-bottom:5px; font-family: monospace; }
   .field.objective{ background: var(--bleu-clair); border-radius:10px; padding:10px 12px; }
   .field.objective label{ color: var(--bleu-fonce); }
+  .field.sample-id input{ font-weight: 600; }
+  .field .field-note{ font-size: 11.5px; line-height: 1.4; color: var(--gris-texte); margin-top: 5px; }
+
+  /* Small live map of object_lat / object_lon */
+  .field.map-field{ grid-column: span 2; grid-row: span 3; display: flex; flex-direction: column; }
+  .map-head{ display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .map-head label{ margin-bottom: 0 !important; }
+  .map-coords{ font-size: 11px; font-family: monospace; color: var(--gris-texte); }
+  .map-box{ position: relative; flex: 1; min-height: 190px; border: 1.5px solid var(--gris-bordure); border-radius: 10px; overflow: hidden; background: #dbe9f5; }
+  .map-box .leaflet-container{ position: absolute; inset: 0; background: #dbe9f5; font-family: var(--police); }
+  .map-recenter{ position: absolute; right: 8px; bottom: 8px; z-index: 500; padding: 4px 9px; font-size: 11px; }
+  .map-empty{ position: absolute; inset: 0; z-index: 600; display: none; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: 12px; color: var(--gris-texte); background: rgba(251,250,247,0.92); }
+  .map-box.invalid .map-empty{ display: flex; }
+  @media (max-width: 560px){ .field.map-field{ grid-column: 1 / -1; } }
 
   /* ---------- Gallery ---------- */
   .gallery-toolbar{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
@@ -198,9 +214,9 @@
       <a href="index.html">Focus Comparator</a>
       <a href="filtered-volume.html">Filtered Volume</a>
       <a href="measure.html">Measure Tool</a>
-      <a href="ecotaxa-editor.html" class="actif">EcoTaxa Editor</a>
+      <a href="ecotaxa-editor.html" class="actif">EcoTaxa Metadata Editor</a>
     </nav>
-    <h1 data-i18n="et.title">PlanktoScope · EcoTaxa ZIP Editor</h1>
+    <h1 data-i18n="et.title">PlanktoScope · EcoTaxa Metadata Editor</h1>
     <p class="sous-titre" data-i18n="et.subtitle">
       Load a segmentation export (images + EcoTaxa TSV), review and correct the shared
       sample and acquisition metadata, browse every detected object, and export a corrected ZIP.
@@ -301,6 +317,7 @@
   // Field classification
   // ---------------------------------------------------------------
   const EDITABLE_FIELDS = [
+    'sample_id',
     'acq_comment','acq_flowcell_thickness','acq_imaged_volume','acq_interframe_flowrate','acq_interframe_volume',
     'acq_led_intensity','acq_magnification','acq_nb_frame','acq_objective_lens_reference','acq_pumped_volume',
     'acq_stabilization_delay','acq_status','acq_tube_lens_reference','acq_local_datetime','acq_camera_resolution',
@@ -312,7 +329,7 @@
     'sample_operator','sample_project','sample_sieve_mesh_size'
   ];
   const IDENTIFIER_FIELDS = [
-    'acq_id','sample_id','acq_uuid','sample_uuid','acq_instrument_serial_number',
+    'acq_id','acq_uuid','sample_uuid','acq_instrument_serial_number',
     'process_datetime','process_uuid','process_id',
     'process_1st_operation','process_2nd_operation','process_3rd_operation','process_4th_operation',
     'process_5th_operation','process_6th_operation','process_7th_operation','process_pixel_applied',
@@ -486,12 +503,104 @@
     rows = lines.slice(2).map(l => l.split('\t'));
   }
 
+  // How many different sample_id values the file had when it was loaded
+  let sampleIdCount = 1;
+
   function buildCommonValues(){
     commonValues = {};
     EDITABLE_FIELDS.forEach(col => {
       if(colIndex[col] === undefined) return;
       commonValues[col] = rows.length ? rows[0][colIndex[col]] : '';
     });
+    sampleIdCount = colIndex['sample_id'] === undefined ? 1
+      : new Set(rows.map(r => r[colIndex['sample_id']])).size;
+  }
+
+  // ---------------------------------------------------------------
+  // Live map of object_lat / object_lon (Leaflet + OpenStreetMap)
+  // The land outline is a local file, so the map still shows the
+  // coasts when map tiles cannot load.
+  // ---------------------------------------------------------------
+  let map = null, mapMarker = null, mapBox = null, mapCoords = null;
+  let landData = null;
+  const liveCoords = { lat: '', lon: '' };
+
+  fetch('assets/land-110m.geojson')
+    .then(r => r.ok ? r.json() : null)
+    .then(data => { landData = data; if(map && data) addLand(); })
+    .catch(() => {});
+
+  function addLand(){
+    L.geoJSON(landData, {
+      interactive: false,
+      style: { color: '#9aa5b1', weight: 0.8, fillColor: '#fbfaf7', fillOpacity: 1 }
+    }).addTo(map).bringToBack();
+  }
+
+  function parseCoord(v, max){
+    if(v === undefined || v === null) return null;
+    const s = String(v).trim().replace(',', '.');
+    if(s === '' || !/^[-+]?\d+(\.\d+)?$/.test(s)) return null;
+    const n = parseFloat(s);
+    return Math.abs(n) <= max ? n : null;
+  }
+
+  function buildMapField(){
+    const field = document.createElement('div');
+    field.className = 'field map-field';
+    field.innerHTML = `
+      <div class="map-head">
+        <label></label>
+        <span class="map-coords"></span>
+      </div>
+      <div class="map-box">
+        <div class="map-empty"></div>
+        <button type="button" class="map-recenter">⌖</button>
+      </div>`;
+    field.querySelector('label').textContent = T('et.mapTitle');
+    field.querySelector('.map-empty').textContent = T('et.mapInvalid');
+    const recenter = field.querySelector('.map-recenter');
+    recenter.title = T('et.mapCenter');
+    recenter.setAttribute('aria-label', T('et.mapCenter'));
+    recenter.addEventListener('click', () => updateMap(true));
+    mapBox = field.querySelector('.map-box');
+    mapCoords = field.querySelector('.map-coords');
+    return field;
+  }
+
+  function initMap(){
+    if(map){ map.remove(); map = null; mapMarker = null; }
+    if(!mapBox || typeof L === 'undefined') return;
+    const holder = document.createElement('div');
+    mapBox.prepend(holder);
+    map = L.map(holder, { zoomControl: true, attributionControl: true, worldCopyJump: true })
+      .setView([20, 0], 1);
+    if(landData) addLand();
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+    // The grid may still be laying out: measure again once it is done
+    setTimeout(() => { if(map){ map.invalidateSize(); updateMap(true); } }, 0);
+  }
+
+  function updateMap(recenter){
+    if(!mapBox) return;
+    const lat = parseCoord(liveCoords.lat, 90);
+    const lon = parseCoord(liveCoords.lon, 180);
+    const ok = lat !== null && lon !== null;
+    mapBox.classList.toggle('invalid', !ok);
+    mapCoords.textContent = ok ? `${lat.toFixed(4)}, ${lon.toFixed(4)}` : '';
+    if(!map || !ok) return;
+    if(!mapMarker){
+      mapMarker = L.circleMarker([lat, lon], {
+        radius: 7, color: '#ffffff', weight: 2, fillColor: '#076ECA', fillOpacity: 1
+      }).addTo(map);
+    } else {
+      mapMarker.setLatLng([lat, lon]);
+    }
+    if(recenter) map.setView([lat, lon], Math.max(map.getZoom(), 5));
+    else map.panTo([lat, lon], { animate: true });
   }
 
   // ---------------------------------------------------------------
@@ -523,23 +632,40 @@
       metaGrid.appendChild(wrap);
     }
 
+    const hasMap = colIndex['object_lat'] !== undefined && colIndex['object_lon'] !== undefined;
+    mapBox = null; mapCoords = null;
+    liveCoords.lat = commonValues['object_lat'];
+    liveCoords.lon = commonValues['object_lon'];
+
     EDITABLE_FIELDS.forEach(col => {
       if(colIndex[col] === undefined) return;
-      if(col === 'process_pixel_size' || col === 'process_pixel'){
-        // still show as an editable text field alongside the quick-select
-      }
       const field = document.createElement('div');
-      field.className = 'field';
+      field.className = 'field' + (col === 'sample_id' ? ' sample-id' : '');
       const label = document.createElement('label');
       label.textContent = col;
       const input = document.createElement('input');
       input.type = 'text';
       input.value = commonValues[col] !== undefined ? commonValues[col] : '';
       input.addEventListener('change', () => setCommonValue(col, input.value));
+      if(col === 'object_lat' || col === 'object_lon'){
+        const key = col === 'object_lat' ? 'lat' : 'lon';
+        input.addEventListener('input', () => { liveCoords[key] = input.value; updateMap(false); });
+      }
       field.appendChild(label);
       field.appendChild(input);
+      if(col === 'sample_id' && sampleIdCount > 1){
+        const note = document.createElement('div');
+        note.className = 'field-note';
+        note.textContent = T('et.multiSample', { n: sampleIdCount });
+        field.appendChild(note);
+      }
       metaGrid.appendChild(field);
+      // The map sits right after the longitude field
+      if(hasMap && col === 'object_lon') metaGrid.appendChild(buildMapField());
     });
+
+    if(hasMap) initMap();
+    else if(map){ map.remove(); map = null; mapMarker = null; }
   }
 
   function setCommonValue(col, value){
